@@ -1,7 +1,4 @@
-// Orbital mechanics helpers (Keplerian two-body)
-// Units: SI (m, kg, s). Input for semi-major axis (a) and radius (km) is converted.
-
-export const G = 6.6743e-11; // m^3 kg^-1 s^-2
+export const G = 6.6743e-11;
 
 export function deg2rad(d) {
   return (d * Math.PI) / 180;
@@ -15,9 +12,7 @@ export function meanMotion(mu, a) {
   return Math.sqrt(mu / (a * a * a));
 }
 
-// Solve Kepler's equation for E: E - e sin E = M (M in radians)
 export function solveKeplerE(M, e, tol = 1e-8, maxIter = 30) {
-  // Initial guess: use M for small e, or pi for high e
   let E = e < 0.8 ? M : Math.PI;
   for (let k = 0; k < maxIter; k++) {
     const f = E - e * Math.sin(E) - M;
@@ -29,12 +24,9 @@ export function solveKeplerE(M, e, tol = 1e-8, maxIter = 30) {
   return E;
 }
 
-// Position in orbital plane from elements at time t
-// elements: { aKm, e, iDeg, OmegaDeg, omegaDeg, M0Deg, mu }
-// returns position Vector3 (meters) in inertial frame
 export function positionAtTime(elements, t, t0 = 0) {
   const { aKm, e, iDeg, OmegaDeg, omegaDeg, M0Deg, mu } = elements;
-  const a = aKm * 1000; // m
+  const a = aKm * 1000;
   const i = deg2rad(iDeg);
   const Omega = deg2rad(OmegaDeg);
   const omega = deg2rad(omegaDeg);
@@ -48,11 +40,9 @@ export function positionAtTime(elements, t, t0 = 0) {
     sinE = Math.sin(E);
   const sqrt1Me2 = Math.sqrt(1 - e * e);
 
-  // Perifocal coordinates (orbital plane)
   const xP = a * (cosE - e);
   const yP = a * (sqrt1Me2 * sinE);
 
-  // Rotation to inertial frame: Rz(Omega) Rx(i) Rz(omega)
   const cosO = Math.cos(Omega),
     sinO = Math.sin(Omega);
   const cosi = Math.cos(i),
@@ -60,7 +50,6 @@ export function positionAtTime(elements, t, t0 = 0) {
   const cosw = Math.cos(omega),
     sinw = Math.sin(omega);
 
-  // Combine rotation matrix multiplication explicitly for performance
   const x1 = cosw * xP - sinw * yP;
   const y1 = sinw * xP + cosw * yP;
 
@@ -76,7 +65,7 @@ export function positionAtTime(elements, t, t0 = 0) {
 }
 
 export function orbitPeriod(mu, aKm) {
-  const a = aKm * 1000; // m
+  const a = aKm * 1000;
   return 2 * Math.PI * Math.sqrt((a * a * a) / mu);
 }
 
@@ -86,10 +75,9 @@ export function normalizeAngle(a) {
   return r;
 }
 
-// Generate orbit path points in inertial frame (Float32Array of xyz in meters)
 export function generateOrbitPath(elements, segments = 512) {
   const { aKm, e, iDeg, OmegaDeg, omegaDeg, mu } = elements;
-  const a = aKm * 1000; // m
+  const a = aKm * 1000;
   const i = deg2rad(iDeg);
   const Omega = deg2rad(OmegaDeg);
   const omega = deg2rad(omegaDeg);

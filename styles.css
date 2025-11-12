@@ -2,7 +2,7 @@
   box-sizing: border-box;
 }
 :root {
-  --panel-w: 360px;
+  --panel-w: 320px;
   --bg: #0b1020;
   --panel: #0f1630;
   --text: #e9eefb;
@@ -16,6 +16,8 @@ html,
 body,
 #app {
   height: 100%;
+  width: 100%;
+  overflow-x: hidden;
 }
 body {
   margin: 0;
@@ -31,12 +33,14 @@ body {
 }
 #app {
   display: grid;
-  grid-template-columns: 1fr var(--panel-w);
-  height: 100%;
+  grid-template-columns: minmax(320px, 1fr) var(--panel-w);
+  height: 100dvh; /* use dynamic viewport height for mobile */
+  min-height: 100dvh;
 }
 #scene {
   width: 100%;
   height: 100%;
+  margin: 0; /* let it occupy the whole column */
   display: block;
   grid-column: 1 / 2;
 }
@@ -89,10 +93,16 @@ header .sub {
   align-items: center;
   margin: 8px 0;
 }
+.dual {
+  display: grid;
+  grid-template-columns: 1fr 90px; /* range grows, number fixed */
+  gap: 8px;
+  align-items: center;
+}
 .row input[type="number"],
 .row input[type="range"],
 .row input[type="text"] {
-  width: 160px;
+  width: 100%;
   background: #0b132b;
   border: 1px solid #1a2447;
   color: var(--text);
@@ -145,7 +155,37 @@ footer {
   color: var(--muted);
 }
 
-/* Responsive: collapse panel */
+#panel-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 1000;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  border: 1px solid #1b2a57;
+  background: #0e1a3d;
+  color: var(--text);
+  display: none; /* hidden on desktop */
+  align-items: center;
+  justify-content: center;
+}
+#panel-toggle:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 1100px) {
+  :root {
+    --panel-w: 380px;
+  }
+  #app {
+    grid-template-columns: minmax(280px, 1fr) var(--panel-w);
+  }
+  #scene {
+    max-width: none;
+  }
+}
+
 @media (max-width: 900px) {
   :root {
     --panel-w: 100%;
@@ -161,5 +201,39 @@ footer {
     max-height: 60%;
     border-left: none;
     border-top: 1px solid var(--line);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    transform: translateY(0);
+    transition: transform 0.25s ease;
+  }
+  body:not(.panel-open) #control-panel {
+    transform: translateY(100%);
+  }
+  #scene {
+    max-width: none;
+  }
+  #panel-toggle {
+    display: inline-flex;
+  }
+  button {
+    min-height: 40px;
+  }
+  .row input[type="number"],
+  .row input[type="range"],
+  .row input[type="text"] {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .row input[type="number"],
+  .row input[type="range"],
+  .row input[type="text"] {
+    width: 100%;
+  }
+}
+
+@media (max-height: 600px) and (max-width: 900px) {
+  #control-panel {
+    max-height: 70%;
   }
 }
